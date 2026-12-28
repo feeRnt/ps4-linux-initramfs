@@ -97,13 +97,17 @@ run_hooks pre_newroot_mount
 
 # # PS4 specific section:
 echo "Setting up (en)crypt(ted) mount setup for PlayStation 4 HDD." 
-echo "Using PS4 11xx model and later partition encryption scheme. . ."
+echo "Trying PS4 encryption scheme (--skip 111669149696). . ."
 sleep 4
+mkdir -p /ps4hdd
 cryptsetup -d /key/eap_hdd_key.bin --cipher aes-xts-plain64 -s 256 --offset 0 --skip 111669149696 create ps4hdd /dev/sd?27
-echo "Finished cryptsetup. Mounting the encrypted drive. . ."
-
-mkdir /ps4hdd
-mount -t ufs -o ufstype=ufs2 /dev/mapper/ps4hdd /ps4hdd
+if ! mount -t ufs -o ufstype=ufs2 /dev/mapper/ps4hdd /ps4hdd; then
+	echo "Initial mount failed; retrying with Aeolia scheme (--skip 0) for CUH-10xx/11xx. . ."
+	cryptsetup remove ps4hdd
+	cryptsetup -d /key/eap_hdd_key.bin --cipher aes-xts-plain64 -s 256 --offset 0 --skip 0 create ps4hdd /dev/sd?27
+	mount -t ufs -o ufstype=ufs2 /dev/mapper/ps4hdd /ps4hdd
+fi
+echo "Finished cryptsetup and mounting the encrypted drive. . ."
 
 # dmesg > /ps4hdd/system/boot/dmesg_"$(uname -r)"
 choose_boot_os

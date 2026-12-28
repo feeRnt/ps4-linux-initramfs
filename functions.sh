@@ -676,7 +676,7 @@ choose_os_offset() {
 
 	fi;
 
-	if [[ -n $_OS_offset ]]; then
+	if [ -n "$_OS_offset" ]; then
 		_imageOffset="$_OS_offset";
 		echo "Set _imageOffset to _OS_offset = $_OS_offset";
 	else
@@ -699,7 +699,8 @@ choose_os_offset() {
 
 setup_img_loop_device() {
 	echo "Setting up OS image loop device. . ."
-	losetup -o $_imageOffset /dev/loop0 /ps4hdd/home/"$_OS".img
+	_imageOffset="${_imageOffset:-0}"
+	losetup -o "$_imageOffset" /dev/loop0 /ps4hdd/home/"$_OS".img
 }
 
 os_filesystem_check() {
